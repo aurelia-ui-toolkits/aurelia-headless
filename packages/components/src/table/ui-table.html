@@ -30,7 +30,18 @@
         </ui-list>
       </ui-select>
     </div>
-    <div class="ui-table__page-size">
+    <div class="ui-table__page-size" if.bind="pageInput">
+      <label class="ui-table__page-size-label" for.bind="pageInputId">${configuration.pageText}</label>
+      <ui-input class="ui-table__page-input"
+        id.bind="pageInputId"
+        type="number"
+        min="1"
+        max.bind="totalPages"
+        inset.bind="false"
+        value.bind="pageInputValue"
+        change.trigger="commitPageInput()"></ui-input>
+    </div>
+    <div class="ui-table__page-size" else>
       <span class="ui-table__page-size-label">${configuration.pageText}</span>
       <ui-select class="ui-table__page-select"
         inset.bind="false"
