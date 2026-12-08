@@ -4,6 +4,19 @@ All notable changes to `@aurelia-ui-toolkits/headless` and
 `@aurelia-ui-toolkits/headless-tailwind` are documented here. The two packages
 are versioned in lockstep.
 
+## [1.4.3]
+
+### Fixed
+- The `ui-table` pager no longer stalls the UI when a large total is bound. Its
+  page select rendered one option per page; when there are more pages than
+  `maxPageOptions` (default 100, set per table with `max-page-options` or for
+  every table through `c.table.maxPageOptions`), the pager shows a page-number
+  input instead, limited with `min`/`max` to the page range. A typed page outside
+  that range, fractional, or not a number is discarded and the current page restored.
+
+### Added
+- `ui-input` now has `min` and `max` bindables, passed to the native input.
+
 ## [1.4.2]
 
 ### Fixed

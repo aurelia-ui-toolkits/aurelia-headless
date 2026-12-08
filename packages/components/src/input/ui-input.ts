@@ -53,6 +53,14 @@ export class UiInput {
   @bindable
   maxlength: number | undefined;
 
+  /** Native `min` of a number, date, or range input. */
+  @bindable
+  min: number | string | undefined;
+
+  /** Native `max` of a number, date, or range input. */
+  @bindable
+  max: number | string | undefined;
+
   @bindable({ set: booleanAttr })
   autofocus: boolean = false;
 

@@ -34,6 +34,62 @@ describe('ui-table and ui-table-column', () => {
     expect(f.vm.pageOptions).toEqual([1]);
   });
 
+  it('swaps the page select for a page-number input when there are more pages than it may list', async () => {
+    const f = await tableFixture();
+    expect(f.getBy('.ui-table__page-select')).toBeTruthy();
+    expect(f.queryBy('.ui-table__page-input')).toBeNull();
+
+    f.component.total = 10_000;
+    await settle();
+    expect(f.vm.totalPages).toBe(1000);
+    expect(f.vm.pageInput).toBe(true);
+    expect(f.vm.pageOptions).toEqual([]);
+    expect(f.queryBy('.ui-table__page-select')).toBeNull();
+    const input = f.getBy<HTMLInputElement>('.ui-table__page-input input')!;
+    expect(input.value).toBe('1');
+    expect(f.getBy<HTMLLabelElement>('label.ui-table__page-size-label')!.htmlFor).toBe(input.id);
+
+    const commit = async (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    await commit('250');
+    expect(f.component.page).toBe(250);
+    expect(input.min).toBe('1');
+    expect(input.max).toBe('1000');
+    for (const rejected of ['5000', '0', '2.5', '']) {
+      await commit(rejected);
+      expect(f.component.page).toBe(250);
+      expect(input.value).toBe('250');
+    }
+    await commit('1000');
+    expect(f.component.page).toBe(1000);
+
+    f.vm.firstPage();
+    await settle();
+    expect(input.value).toBe('1');
+
+    f.component.total = 45;
+    await settle();
+    expect(f.vm.pageInput).toBe(false);
+    expect(f.vm.pageOptions).toEqual([1, 2, 3, 4, 5]);
+    expect(f.getBy('.ui-table__page-select')).toBeTruthy();
+  });
+
+  it('lets a table lower the page-option limit', async () => {
+    const f = await tableFixture();
+    f.vm.maxPageOptions = 4;
+    await settle();
+    expect(f.vm.pageInput).toBe(true);
+    expect(f.vm.pageOptions).toEqual([]);
+    f.vm.maxPageOptions = 5;
+    await settle();
+    expect(f.vm.pageInput).toBe(false);
+    expect(f.vm.pageOptions).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it('cycles sort direction, supports multi-sort and updates aria-sort', async () => {
     const f = await tableFixture();
     const name = f.getBy<HTMLElement>('#name')!;

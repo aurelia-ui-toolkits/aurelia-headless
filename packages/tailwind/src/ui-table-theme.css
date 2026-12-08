@@ -131,6 +131,14 @@
   }
 }
 
+.ui-table__page-input {
+  @apply w-24 shrink-0;
+
+  & .ui-input__native {
+    @apply h-8 text-end tabular-nums;
+  }
+}
+
 .ui-table__page-size-label,
 .ui-table__pagination-summary {
   @apply whitespace-nowrap text-base text-ink-900;

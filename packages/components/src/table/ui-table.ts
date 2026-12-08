@@ -54,6 +54,9 @@ export class UiTable implements IReorderHost {
 
   @bindable({ mode: BindingMode.twoWay })
   page: number = 1;
+  pageChanged(): void {
+    this.pageInputValue = String(this.page);
+  }
 
   @bindable({ mode: BindingMode.twoWay })
   pageSize: number | string = 10;
@@ -64,8 +67,21 @@ export class UiTable implements IReorderHost {
     this.updateTotalPages();
   }
 
+  /** Most pages listed in the page select; overrides `UiTableConfiguration.maxPageOptions`. */
+  @bindable
+  maxPageOptions: number | undefined;
+  maxPageOptionsChanged(): void {
+    this.updateTotalPages();
+  }
+
   totalPages = 1;
+  /** Page select options; empty while the pager shows the page-number input instead. */
   pageOptions: number[] = [1];
+  /** True when there are more pages than the select may list: the pager shows a page-number input. */
+  pageInput = false;
+  /** The page-number input's text; resynced to `page` on every commit. */
+  pageInputValue = '1';
+  readonly pageInputId = `${this.tableId}-page`;
 
   /** Row items backing the rendered tbody rows (reorder: resolves the dragged item values). */
   @bindable
@@ -567,12 +583,26 @@ export class UiTable implements IReorderHost {
     this.setPage(Number(target?.value));
   }
 
+  /** Go to the typed page. Anything the input's min/max/step reject (outside 1..totalPages,
+   *  fractional, or not a number) is discarded and the current page restored. */
+  commitPageInput(): void {
+    const text = String(this.pageInputValue ?? '').trim();
+    const value = Number(text);
+    if (text && Number.isInteger(value) && value >= 1 && value <= this.totalPages) {
+      this.setPage(value);
+    }
+    this.pageInputValue = String(this.page);
+  }
+
   private updateTotalPages(): void {
     const total = Number(this.total) || 0;
     const pageSize = Number(this.pageSize) || 1;
     this.totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
-    this.pageOptions = Array.from({ length: this.totalPages }, (_, index) => index + 1);
+    this.pageInput = this.totalPages > Number(this.maxPageOptions ?? this.configuration.maxPageOptions);
+    this.pageOptions = this.pageInput ? [] : Array.from({ length: this.totalPages }, (_, index) => index + 1);
     this.page = Math.max(1, Math.min(this.totalPages, Number(this.page) || 1));
+    // pageChanged does not fire for the initially bound page.
+    this.pageInputValue = String(this.page);
   }
 
   private loadColumnSizes(): void {
